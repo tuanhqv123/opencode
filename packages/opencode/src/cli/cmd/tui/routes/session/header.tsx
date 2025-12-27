@@ -7,6 +7,7 @@ import { SplitBorder, EmptyBorder } from "@tui/component/border"
 import type { AssistantMessage, Session } from "@opencode-ai/sdk/v2"
 import { useDirectory } from "../../context/directory"
 import { useKeybind } from "../../context/keybind"
+import { useKV } from "../../context/kv"
 
 const Title = (props: { session: Accessor<Session> }) => {
   const { theme } = useTheme()
@@ -34,6 +35,8 @@ export function Header() {
   const session = createMemo(() => sync.session.get(route.sessionID)!)
   const messages = createMemo(() => sync.data.message[route.sessionID] ?? [])
   const shareEnabled = createMemo(() => sync.data.config.share !== "disabled")
+  const kv = useKV()
+  const showHints = createMemo(() => kv.get("hints_visible", true))
 
   const cost = createMemo(() => {
     const total = pipe(
@@ -100,22 +103,26 @@ export function Header() {
               <ContextInfo context={context} cost={cost} />
             </box>
             <Show when={shareEnabled()}>
-              <box flexDirection="row" justifyContent="space-between" gap={1}>
-                <box flexGrow={1} flexShrink={1}>
-                  <Switch>
-                    <Match when={session().share?.url}>
-                      <text fg={theme.textMuted} wrapMode="word">
-                        {session().share!.url}
-                      </text>
-                    </Match>
-                    <Match when={true}>
-                      <text fg={theme.text} wrapMode="word">
-                        /share <span style={{ fg: theme.textMuted }}>copy link</span>
-                      </text>
-                    </Match>
-                  </Switch>
+              <Show when={showHints() || session().share?.url}>
+                <box flexDirection="row" justifyContent="space-between" gap={1}>
+                  <box flexGrow={1} flexShrink={1}>
+                    <Switch>
+                      <Match when={session().share?.url}>
+                        <text fg={theme.textMuted} wrapMode="word">
+                          {session().share!.url}
+                        </text>
+                      </Match>
+                      <Match when={true}>
+                        <Show when={showHints()}>
+                          <text fg={theme.text} wrapMode="word">
+                            /share <span style={{ fg: theme.textMuted }}>copy link</span>
+                          </text>
+                        </Show>
+                      </Match>
+                    </Switch>
+                  </box>
                 </box>
-              </box>
+              </Show>
             </Show>
           </Match>
         </Switch>

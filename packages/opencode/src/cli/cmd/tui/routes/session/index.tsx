@@ -90,6 +90,7 @@ const context = createContext<{
   showDetails: () => boolean
   userMessageMarkdown: () => boolean
   diffWrapMode: () => "word" | "none"
+  showHints: () => boolean
   sync: ReturnType<typeof useSync>
 }>()
 
@@ -129,6 +130,7 @@ export function Session() {
   const [userMessageMarkdown, setUserMessageMarkdown] = createSignal(kv.get("user_message_markdown", true))
   const [diffWrapMode, setDiffWrapMode] = createSignal<"word" | "none">("word")
   const [animationsEnabled, setAnimationsEnabled] = createSignal(kv.get("animations_enabled", true))
+  const [showHints, setShowHints] = createSignal(kv.get("hints_visible", true))
 
   const wide = createMemo(() => dimensions().width > 120)
   const sidebarVisible = createMemo(() => {
@@ -599,6 +601,19 @@ export function Session() {
       },
     },
     {
+      title: showHints() ? "Hide hints" : "Show hints",
+      value: "session.toggle.hints",
+      category: "Session",
+      onSelect: (dialog) => {
+        setShowHints((prev) => {
+          const next = !prev
+          kv.set("hints_visible", next)
+          return next
+        })
+        dialog.clear()
+      },
+    },
+    {
       title: "Page up",
       value: "session.page.up",
       keybind: "messages_page_up",
@@ -970,6 +985,7 @@ export function Session() {
         showDetails,
         userMessageMarkdown,
         diffWrapMode,
+        showHints,
         sync,
       }}
     >
